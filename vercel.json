@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "monatsauswahl": {
+      "schedule": "0 6 * * *",
+      "timezone": "Europe/Berlin",
+      "path": "/api/zeitplan/monatsauswahl",
+      "requestMethod": "GET"
+    }
+  }
+}

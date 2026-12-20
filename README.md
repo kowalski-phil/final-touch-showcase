@@ -1,54 +1,49 @@
-# Final Touch – KI-Stylistin für den eigenen Kleiderschrank
+# Final Touch – an AI personal stylist for your own wardrobe
 
-Eine persönliche Web-App, die wie ein Personal Stylist arbeitet: Sie lernt deinen Geschmack per Swipen kennen, stellt einmal im Monat eine Auswahl von rund 10 Teilen aus echten Online-Shops zusammen und beantwortet spontane Wünsche wie „Neuer Pulli, eher dunkel, max. 80 €“. Ohne Abo-Boxen, ohne Rücksendungen: Die App schlägt vor, gekauft wird direkt im Shop.
+A personal web app that works like a personal stylist: it learns your taste by swiping, puts together a monthly selection of about 10 items from real online shops, and answers spontaneous requests like "a new sweater, rather dark, max. €80". No subscription boxes, no returns: the app suggests, you buy directly in the shop.
 
-Gebaut als privates Projekt für zwei Personen, komplett mit [Claude Code](https://claude.com/claude-code) – vom Machbarkeitstest bis zum Deployment.
+Built as a private project for two people, entirely with [Claude Code](https://claude.com/claude-code) – from the feasibility test to deployment.
 
-## Was die App kann
+> **Language note:** The app's UI, the onboarding questionnaire and all AI prompts are in **German**, tuned for German online shops. That's on purpose – this repo is a showcase, not a product. Want it in English, French or Spanish, or for shops in your country? Point your AI coding assistant at this repo and ask it to adapt it for you.
 
-- **Stil-Fragebogen zum Einstieg:** Damen- oder Herrenmode, Altersgruppe, gewünschte Wirkung, Stilrichtungen mit Beispielen, Anlässe, Farben, Lieblingsmarken, Budget. Alles zum Antippen – kein leeres Blatt.
-- **Swipen:** Die KI sucht passende Teile im Web (mit Bild, Preis und geprüftem Link). Ja/Nein plus optionaler Grund. Nach 60 Swipes wechselt die Suche vom Erkunden ins Verfeinern.
-- **Geschmacksprofil:** Aus allen Swipes, Umfragen und Käufen entsteht ein lesbares Profil – inklusive No-Gos, die danach streng herausgefiltert werden.
-- **Monatsauswahl:** 3 Outfits mit 10–12 Teilen, bewusst etwas über dem Budget, damit man auswählen kann. Läuft automatisch per Zeitplan am gewünschten Tag.
-- **Spontane Anfragen:** Freitext rein, 4 passende Varianten raus.
-- **Feedback-Schleife:** Kurze Umfrage zu jeder Auswahl („mehr davon“ / „weniger davon“), Rückfrage nach der ersten Wäsche gekaufter Teile, Sperrliste für Marken oder Kategorien.
-- **Maße & Größen** je Abteilung, damit die Größen passen.
+## What it does
 
-## Wie es unter der Haube funktioniert
+- **Style questionnaire on first login:** women's or men's fashion, age group, the impression you want to make, style directions with examples, occasions, colors, favorite brands, budget. Everything is tap-to-select – no blank page.
+- **Swiping:** the AI searches the web for matching items (with image, price and a checked link). Yes/no plus an optional reason. After 60 swipes the search switches from exploring to refining.
+- **Taste profile:** all swipes, surveys and purchases are condensed into a readable profile – including hard no-gos that are strictly filtered out afterwards.
+- **Monthly selection:** 3 outfits with 10–12 items, deliberately a bit over budget so you can pick your favorites. Runs automatically on a schedule on your chosen day.
+- **Spontaneous requests:** free text in, 4 matching variants out.
+- **Feedback loop:** a short survey per selection ("more like this" / "less like this"), a follow-up after the first wash of purchased items, and a blocklist for brands or categories.
+- **Measurements & sizes** per department, so the sizes fit.
+
+## How it works
 
 ```
-Profil + Feedback ─▶ Plan (KI) ─▶ Websuche je Outfit (KI) ─▶ No-Go- & Sperrlisten-Filter
-                                                                 │
-                    Speichern ◀─ Ersatz für verworfene Teile ◀─ Stylisten-Veto (KI)
+Profile + feedback ─▶ Plan (AI) ─▶ Web search per outfit (AI) ─▶ No-go & blocklist filter
+                                                                   │
+                      Save ◀─ Replacements for rejected items ◀─ Stylist veto (AI)
 ```
 
 - **Next.js 16** (App Router, Server Actions), **React 19**, **Tailwind 4**
-- **Supabase** (selbst gehostet): Postgres, Auth mit **Pflicht-2FA (TOTP)**
-- **OpenRouter** (Responses API mit Websuche) als KI-Zugang
-- **Vercel** fürs Hosting, **Vercel Schedules** für die automatische Monatsauswahl
+- **Supabase** (self-hosted): Postgres, Auth with **mandatory 2FA (TOTP)**
+- **OpenRouter** (Responses API with web search) for AI access
+- **Vercel** for hosting, **Vercel Schedules** for the automatic monthly selection
 
-## Sicherheit
+## Security
 
-- **Row Level Security:** Jede Zeile gehört genau einem Nutzer. Gelesen werden darf erst nach bestandener 2FA – das prüft die Datenbank selbst (`aal2`-Policy), nicht nur die App.
-- **Kein `service_role`-Schlüssel in der App.** Der Zeitplan-Job nutzt eine eigene Mini-Rolle `ft_scheduler`, die nur die `ft_`-Tabellen lesen, ergänzen und ändern darf – nichts löschen, nichts anderes sehen.
-- Der öffentliche `anon`-Zugang ist für alle Tabellen gesperrt (`npm run test:zugang` prüft das).
-- Monatliches KI-Kostenlimit pro Person; Kosten sind in der App unsichtbar und nur für den Betreiber per `npm run kosten` abrufbar.
+- **Row Level Security:** every row belongs to exactly one user, and data can only be read after passing 2FA – enforced by the database itself (`aal2` policy), not just the app.
+- **No `service_role` key in the app.** The scheduled job uses its own minimal role `ft_scheduler`, which can only read, insert and update the `ft_` tables – no deletes, nothing else on the instance.
+- Anonymous (`anon`) access is revoked on all tables (`npm run test:zugang` verifies this).
+- Monthly AI cost cap per person. Costs are never shown in the app; only the operator sees them via `npm run kosten`.
 
-## Selbst aufsetzen
+## Set it up yourself
 
-Voraussetzungen: eine Supabase-Instanz, ein OpenRouter-Konto, optional Vercel.
+You need a Supabase instance, an OpenRouter account and, optionally, Vercel. Step-by-step guide: [SETUP.md](SETUP.md).
 
-1. Repo klonen, `npm install`
-2. `.env.example` nach `.env.local` kopieren und ausfüllen
-3. Die SQL-Dateien in `supabase/` der Reihe nach im SQL-Editor ausführen
-4. `npm run dev`
+**Costs:** one swipe search costs roughly $0.10–0.15, one monthly selection roughly $1–2. In our first month we spent about $7 per person, including development and testing.
 
-Details (Zeitplan-Schlüssel, Vercel, Nutzer anlegen) stehen in [EINRICHTUNG.md](EINRICHTUNG.md).
+## Notes
 
-**Kosten:** Eine Swipe-Suche kostet ca. 0,10–0,15 $, eine Monatsauswahl ca. 1–2 $. Im ersten Monat lagen wir inklusive Entwicklung und Tests bei rund 7 $ pro Person.
-
-## Hinweise
-
-- Privates Hobbyprojekt, keine Verbindung zu den vorgeschlagenen Shops oder Marken. Die App setzt nur Links, sie kauft nichts.
-- Dies ist ein bereinigter Schnappschuss des privaten Arbeits-Repos.
-- Lizenz: [MIT](LICENSE)
+- Private hobby project, not affiliated with any of the suggested shops or brands. The app only links to products; it never buys anything.
+- This is a cleaned-up snapshot of the private working repo, which is why the code comments are in German.
+- License: [MIT](LICENSE)
